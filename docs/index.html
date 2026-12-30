@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>KURIER – Funkbetrieb</title>
+<style>
+  :root { --bg: #F7F5F0; --fl: #ECE7E0; --tx: #14213D; --leise: #4A5468; --akz: #B93C0B; --blau: #2C4A7C; --rand: #C9C2B6; --gut: #1E6B3A; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #10192E; --fl: #1B2742; --tx: #F2EFE9; --leise: #B4BCCB; --akz: #F0764A; --blau: #9DB6E0; --rand: #3A4763; --gut: #7FD19B; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--tx); font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 26px; margin: 8px 0; letter-spacing: .04em; }
+  h2 { font-size: 18px; margin: 28px 0 8px; }
+  #stand { font-weight: 600; color: var(--akz); }
+  #stand.gut { color: var(--gut); }
+  .karte { background: var(--fl); border-radius: 12px; padding: 14px; margin-top: 12px; }
+  .reihe { display: flex; gap: 10px; flex-wrap: wrap; }
+  .reihe > label { flex: 1 1 140px; }
+  label { display: block; font-size: 14px; color: var(--leise); }
+  #ruf, #an { text-transform: uppercase; }
+  input[type=text], select, textarea { width: 100%; margin-top: 4px; padding: 10px; font: inherit; color: var(--tx); background: var(--bg); border: 1px solid var(--rand); border-radius: 8px; }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--blau); outline-offset: 1px; }
+  button { font: inherit; font-weight: 600; padding: 11px 16px; border-radius: 8px; border: 1px solid var(--rand); background: var(--bg); color: var(--tx); cursor: pointer; }
+  button.haupt { background: var(--akz); border-color: var(--akz); color: #fff; }
+  @media (prefers-color-scheme: dark) { button.haupt { color: #10192E; } }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .klein { font-size: 14px; color: var(--leise); margin: 6px 0 0; }
+  .fehler { color: var(--akz); font-weight: 600; }
+  #pegelrahmen { height: 12px; background: var(--bg); border: 1px solid var(--rand); border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  #pegel { height: 100%; width: 0; background: var(--blau); }
+  #pegel.voll { background: var(--akz); }
+  #vorschau img { max-width: 100%; border-radius: 8px; display: block; margin: 10px 0; }
+  ol#verlauf { list-style: none; margin: 0; padding: 0; }
+  ol#verlauf li { background: var(--fl); border-radius: 12px; padding: 12px 14px; margin-top: 10px; border-left: 5px solid var(--blau); overflow-wrap: anywhere; }
+  ol#verlauf li.eigen { border-left-color: var(--akz); }
+  ol#verlauf li.neben { background: none; border-left-color: var(--rand); padding: 4px 14px; }
+  .kopf { font-size: 14px; color: var(--leise); }
+  .inhalt { white-space: pre-wrap; margin: 4px 0 0; }
+  .zustand { font-size: 14px; margin: 4px 0 0; color: var(--leise); }
+  ol#verlauf img { max-width: 100%; border-radius: 8px; display: block; margin-top: 8px; }
+  details { margin-top: 24px; }
+  summary { cursor: pointer; font-weight: 600; }
+  a { color: var(--blau); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>KURIER</h1>
+  <span id="stand" role="status">Modem wird geladen …</span>
+</header>
+<p class="klein">Text und Fotos über jedes Sprechfunkgerät: Der Lautsprecher dieses Geräts geht ans Mikrofon des Funkgeräts, dessen Lautsprecher ans Mikrofon dieses Geräts.</p>
+
+<div class="karte">
+  <button id="start" class="haupt" disabled>Funkbetrieb starten</button>
+  <p class="klein" id="startinfo">Der Browser fragt dann nach dem Mikrofon. Ohne Mikrofon lässt sich nur senden.</p>
+  <div id="betrieb" hidden>
+    <label>Empfangspegel
+      <div id="pegelrahmen" role="meter" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60" aria-label="Empfangspegel in dB"><div id="pegel"></div></div>
+    </label>
+    <div class="reihe" style="margin-top:12px; align-items:end">
+      <label>Sendelautstärke <input id="laut" type="range" min="0" max="1" step="0.01" value="0.5" style="width:100%"></label>
+      <button id="testton" type="button">Testton 3 s</button>
+    </div>
+    <p class="klein" id="konto"></p>
+  </div>
+</div>
+
+<div class="karte">
+  <div class="reihe">
+    <label>Mein Rufzeichen <input id="ruf" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="USER1"></label>
+    <label>An <input id="an" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CQ" list="ziele"></label>
+    <datalist id="ziele"><option value="CQ"><option value="ALLE"></datalist>
+  </div>
+  <label style="margin-top:10px">Stufe
+    <select id="stufe">
+      <option value="1">1 · nur Text, sehr schwaches Signal</option>
+      <option value="2" selected>2 · robust, auch in Bewegung</option>
+      <option value="3">3 · Foto, sicher</option>
+      <option value="4">4 · Foto, schnell, gutes Signal</option>
+    </select>
+  </label>
+  <label style="margin-top:10px">Nachricht <textarea id="text" maxlength="4000"></textarea></label>
+  <p class="klein" id="dauer">&nbsp;</p>
+  <div class="reihe" style="margin-top:10px">
+    <button id="senden" class="haupt" type="button" disabled>Text senden</button>
+    <button id="fotowahl" type="button" disabled>Foto wählen …</button>
+    <input id="fotodatei" type="file" accept="image/*" hidden>
+  </div>
+  <div id="vorschau" hidden>
+    <img id="fotobild" alt="Vorschau des verkleinerten Fotos">
+    <p class="klein" id="fotoinfo"></p>
+    <div class="reihe">
+      <button id="fotosenden" class="haupt" type="button">Foto senden</button>
+      <button id="fotoweg" type="button">Verwerfen</button>
+    </div>
+  </div>
+  <p class="fehler" id="fehler" role="alert"></p>
+</div>
+
+<h2>Verlauf</h2>
+<ol id="verlauf" aria-live="polite"></ol>
+<p class="klein" id="leer">Noch nichts gesendet oder empfangen.</p>
+
+<details>
+  <summary>Anschluss und Einpegeln</summary>
+  <ul>
+    <li>Kabel: Kopfhörerausgang an den Mikrofoneingang des Funkgeräts, dessen Lautsprecherausgang an den Mikrofoneingang dieses Geräts. Notfalls genügt Lautsprecher an Mikrofon.</li>
+    <li>Sendetastung über VOX am Funkgerät. Jede Sendung beginnt dafür mit 0,3 s Vorlaufton.</li>
+    <li>Sendepegel: Testton spielen und die Lautstärke so stellen, dass das Funkgerät sicher tastet, aber nicht übersteuert (FM: etwa zwei Drittel Hub, SSB: ALC spricht gerade nicht an).</li>
+    <li>Empfangspegel: Der Balken soll bei Signal deutlich ausschlagen und nicht rot werden. Squelch offen oder so, dass er beim Vorlaufton öffnet.</li>
+    <li>Quittiert wird nur, was an das eigene Rufzeichen adressiert ist. CQ und ALLE quittiert niemand.</li>
+    <li>Senden darf nur, wer dafür zugelassen ist (Amateurfunk: beide Stationen).</li>
+  </ul>
+</details>
+<noscript><p class="fehler">Diese Seite braucht JavaScript.</p></noscript>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

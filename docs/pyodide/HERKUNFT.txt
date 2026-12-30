@@ -1,0 +1,12 @@
+Dieser Ordner enthaelt unveraenderte Dateien fremder Projekte, damit die Website ohne fremde Server laeuft.
+
+Pyodide 314.0.8 (Python 3.14 fuer den Browser), Lizenz MPL-2.0, https://pyodide.org
+  pyodide.mjs, pyodide.asm.mjs, pyodide.asm.wasm, python_stdlib.zip, pyodide-lock.json
+  aus dem npm-Paket pyodide@314.0.8
+
+NumPy 2.4.6, Lizenz BSD-3-Clause (Lizenztexte liegen in der .whl-Datei), https://numpy.org
+  numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl
+  aus der Pyodide-Veroeffentlichung 314.0.8 auf GitHub; SHA-256 wie in pyodide-lock.json:
+  a292c1f5d7d8a2208cd5e94fc467604c131cabcd2fc14fed6eefde121e7fabdf
+
+Aktualisieren: beide Quellen in derselben Version neu holen und die sechs Dateien ersetzen.

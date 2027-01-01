@@ -1,5 +1,6 @@
 """Prueft docs/station.py ohne Browser: mehrere Stationen an einer simulierten Funkstrecke.  python3 test_station.py"""
 import filecmp
+import json
 import os
 import sys
 
@@ -13,6 +14,26 @@ import station as s
 # shortcut: docs/kurier.py ist eine Kopie, weil GitHub Pages nur den Ordner docs/ ausliefert; nach jeder Aenderung
 # an kurier.py: cp kurier.py docs/  (bei einem Build-Schritt fuer die Website entfaellt die Kopie)
 assert filecmp.cmp(os.path.join(HIER, "kurier.py"), os.path.join(HIER, "docs", "kurier.py"), False), "docs/kurier.py veraltet: cp kurier.py docs/"
+
+# Offline-Speicher: docs/sw.js muss genau die Dateien der Website kennen, und VERSION muss sich mit jeder Aenderung
+# aendern, sonst behalten installierte Geraete den alten Stand.
+def offline_soll():
+    import hashlib
+    docs = os.path.join(HIER, "docs")
+    dateien = sorted(os.path.relpath(os.path.join(d, f), docs).replace(os.sep, "/") for d, _, fs in os.walk(docs) for f in fs
+                     if "__pycache__" not in d and f not in ("sw.js", ".nojekyll", "HERKUNFT.txt"))
+    h = hashlib.sha256()
+    for f in dateien:
+        h.update(f.encode() + open(os.path.join(docs, f), "rb").read())
+    return 'const VERSION = "kurier-%s";\nconst DATEIEN = %s;\n' % (h.hexdigest()[:12], json.dumps(["./"] + dateien))
+
+
+if "sw" in sys.argv[1:]:                                    # python3 test_station.py sw: traegt die Werte ein
+    import re
+    sw = os.path.join(HIER, "docs", "sw.js")
+    alt = open(sw).read()
+    open(sw, "w").write(re.sub(r'const VERSION = .*\nconst DATEIEN = .*\n', lambda _: offline_soll(), alt))
+assert offline_soll() in open(os.path.join(HIER, "docs", "sw.js")).read(), "docs/sw.js veraltet: python3 test_station.py sw"
 
 FS, SCHRITT = k.FS, 2000
 

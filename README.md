@@ -654,7 +654,7 @@ drittes Argument ein anderes Budget in Bytes, etwa 2000 für schwache Strecken. 
 schreibt eine Quittung für das, was in der Aufnahme an USER2 adressiert war; `rx` beim Absender zeigt
 sie an, und die letzte Zeile oben sendet daraufhin nur Block 7 nach.
 
-## Website: senden und empfangen im Browser
+## Website und Programm: senden und empfangen auf jedem Gerät
 
 Der Ordner `docs/` ist eine fertige Website für GitHub Pages (Einstellung: Branch `main`, Ordner
 `/docs`). Sie braucht keinen Server und keine Installation: Das Referenzmodem `kurier.py` läuft
@@ -669,6 +669,15 @@ WAV-Dateien. Lokal ausprobieren: `python3 -m http.server -d docs`, dann `http://
 | `docs/kurier.py` | Kopie der Referenz (nach jeder Änderung: `cp kurier.py docs/`; `test_station.py` prüft das) |
 | `docs/worker.js` | startet Python im Hintergrund, reicht Audio hinein und Ereignisse heraus |
 | `docs/app.js`, `index.html`, `aufnahme.js` | Bedienung, Mikrofon, Lautsprecher, Foto verkleinern |
+| `docs/sw.js`, `manifest.webmanifest`, `icon-*.png` | Programm: Offline-Speicher, Name und Symbol für die Installation |
+
+Die Website ist zugleich das Programm für alle Plattformen: Einmal mit Netz geöffnet, legt sie
+alle Dateien im Gerät ab und startet danach ohne Netz und ohne Server. Installiert (Android:
+Chrome-Menü „App installieren“; iPhone/iPad: Safari, Teilen, „Zum Home-Bildschirm“; Windows,
+Linux, macOS: Installieren-Symbol in Chrome oder Edge, in Safari „Zum Dock hinzufügen“) hat sie
+ein eigenes Symbol und ein eigenes Fenster. Die Anleitung steht auch auf der Seite. Eine neue
+Fassung holt sich das Programm beim nächsten Start mit Netz; dafür muss `docs/sw.js` zum Ordner
+passen. `python3 test_station.py sw` trägt Dateiliste und Version ein, ohne `sw` prüft der Test sie.
 
 Was die Station von selbst tut:
 
@@ -693,10 +702,11 @@ Grenzen der Website:
   Firefox) oder JPEG (Safari), bei 4,5 kB also etwa 384 Pixel Kante statt 512. Das Fotoprofil
   oben (AVIF) erreicht nur `kurier.py foto`.
 - Die Seite muss im Vordergrund bleiben; im Hintergrund halten Telefone das Mikrofon an.
-- Beim Start lädt sie etwa 16 MB. Ohne Netz läuft sie danach nur, solange die Seite offen
-  bleibt; ein Offline-Speicher fehlt.
-- Geprüft ist sie in Chromium mit einer Aufnahme als Mikrofon, nicht an Funkgeräten und nicht
-  auf einem Telefon.
+- Das erste Laden braucht Netz und holt etwa 16 MB. Löscht der Browser seine Website-Daten
+  (iOS tut das bei lange nicht genutzten, nicht installierten Seiten), muss neu geladen werden.
+- Geprüft ist sie in Chromium mit einer Aufnahme als Mikrofon, auch nach abgeschaltetem Server
+  (Neustart und Senden ohne Netz). Nicht geprüft: Funkgeräte, ein Telefon, Safari, Firefox und
+  die Installation selbst.
 
 Tests: `python3 kurier.py test` (Modem) und `python3 test_station.py` (drei Stationen an einer
 simulierten Strecke: Foto mit Aussetzer, Mithörer, CQ, lange Sendung mit wartender dritter
@@ -719,8 +729,8 @@ Im Ordner `hoerproben/`, erzeugt und geprüft von `hoerproben/beispiel.py`:
 
 ## Nicht enthalten
 
-- Eine App für Android/iOS/PC, die im Hintergrund und ohne Netz läuft. Die Website (siehe
-  „Website“) arbeitet live, aber nur im offenen Browserfenster.
+- Eigene Apps aus den App-Läden (Android, iOS) und Betrieb im Hintergrund: Das Programm ist
+  die installierte Website und arbeitet nur, solange sein Fenster offen und vorn ist.
 - Die automatische Wahl der Stufe nach Signalqualität und das automatische Wiederholen ohne
   Quittung. Belegt-Erkennung am Pegel (fremde Signale auf dem Kanal).
 - Sendekonto über mehrere Dateien: Die Kommandozeile beginnt jede Datei mit vollem Guthaben

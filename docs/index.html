@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14213D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>KURIER – Funkbetrieb</title>
 <style>
   :root { --bg: #F7F5F0; --fl: #ECE7E0; --tx: #14213D; --leise: #4A5468; --akz: #B93C0B; --blau: #2C4A7C; --rand: #C9C2B6; --gut: #1E6B3A; }
@@ -118,6 +122,19 @@
     <li>Quittiert wird nur, was an das eigene Rufzeichen adressiert ist. CQ und ALLE quittiert niemand.</li>
     <li>Senden darf nur, wer dafür zugelassen ist (Amateurfunk: beide Stationen).</li>
   </ul>
+</details>
+<details>
+  <summary>Als Programm installieren, ohne Netz nutzen</summary>
+  <p id="offline" role="status">Der Offline-Speicher wird gefüllt …</p>
+  <button id="install" type="button" hidden>Jetzt installieren</button>
+  <ul>
+    <li>Android (Chrome): Menü ⋮, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.</li>
+    <li>iPhone und iPad (Safari): Teilen-Symbol, dann „Zum Home-Bildschirm“.</li>
+    <li>Windows, Linux, macOS (Chrome oder Edge): Installieren-Symbol rechts in der Adresszeile.</li>
+    <li>macOS (Safari): Ablage, dann „Zum Dock hinzufügen“.</li>
+    <li>Firefox am PC installiert nichts, die Seite läuft dort aber im Tab und auch ohne Netz.</li>
+  </ul>
+  <p class="klein">Einmal mit Netz öffnen genügt. Danach startet das Programm ohne Netz und ohne Server.</p>
 </details>
 <noscript><p class="fehler">Diese Seite braucht JavaScript.</p></noscript>
 </main>

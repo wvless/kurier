@@ -19,6 +19,22 @@ for (const id of ["ruf", "an", "stufe", "laut"]) {
   });
 }
 
+// ---------------------------------------------------------------- Programm: Offline-Speicher und Installation
+if ("serviceWorker" in navigator) {
+  const schonDa = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch((e) => { $("offline").textContent = "Kein Offline-Speicher: " + e.message; });
+  navigator.serviceWorker.ready.then(() => { $("offline").textContent = "Offline bereit: Das Programm startet auch ohne Netz."; });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    // nicht von selbst neu laden: es koennte gerade eine Sendung laufen
+    if (schonDa) $("offline").textContent = "Neue Version geladen. Bitte das Programm schließen und neu öffnen.";
+  });
+} else {
+  $("offline").textContent = "Dieser Browser hat keinen Offline-Speicher (oder die Seite läuft nicht über HTTPS).";
+}
+let installFrage;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installFrage = e; $("install").hidden = false; });
+$("install").addEventListener("click", () => { installFrage.prompt(); $("install").hidden = true; });
+
 // ---------------------------------------------------------------- Anzeige
 function stand(text, gut = false) {
   $("stand").textContent = text;
